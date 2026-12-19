@@ -92,6 +92,7 @@ ul.lst{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:4px;
 .rec.draft .grade.g2{background:transparent;color:var(--draft);border-color:var(--draft)}
 .rec .kind{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
 .rec.draft .kind{color:var(--draft);font-weight:700}
+.applink{display:flex;flex-direction:column;gap:3px;max-width:72ch;margin:10px 0;padding:12px 16px;border:1.5px solid var(--accent);border-radius:10px;text-decoration:none;color:inherit;background:var(--accent-soft)}.applink b{color:var(--accent)}.applink span{font-size:.92em;opacity:.85}.applink:hover{filter:brightness(1.04)}
 .note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;max-width:72ch}
 .note.warn{border-color:var(--draft);background:var(--draft-soft)}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
@@ -205,7 +206,7 @@ h1{letter-spacing:-.02em}
 </style>
 </head>
 <body>
-<!--suite-nav--><nav class="suite" aria-label="RTEÜ Nefroloji uygulamaları"><span class="suite-org">RTEÜ Nefroloji</span><ul class="suite-apps"><li><a href="https://karadr79.github.io/nefro-kons/" style="--suite-c:#A9BCD3"><span class="sl">Konsültasyon</span><span class="ss">Konsültasyon</span></a></li><li><a href="https://karadr79.github.io/nefro-kons/#kitap" style="--suite-c:#E8C468"><span class="sl">Konsültasyon kitabı</span><span class="ss">Kitap</span></a></li><li><a href="https://karadr79.github.io/NefroHesapAraclar/" style="--suite-c:#46BDD0"><span class="sl">Hesap araçları</span><span class="ss">Hesap</span></a></li><li><a href="https://karadr79.github.io/KBHRehberi/" style="--suite-c:#7FB0E0" aria-current="page"><span class="sl">KBH Rehberi</span><span class="ss">KBH</span></a></li><li><a href="https://karadr79.github.io/NakilRehberi/" style="--suite-c:#C7A6E8"><span class="sl">Nakil Rehberi</span><span class="ss">Nakil</span></a></li><li><a href="https://karadr79.github.io/KlinikBeslenme/" style="--suite-c:#5DBE8F"><span class="sl">Klinik beslenme</span><span class="ss">Beslenme</span></a></li><li><a href="https://karadr79.github.io/SemiyolojiRehberi/" style="--suite-c:#F2A93B"><span class="sl">Semiyoloji</span><span class="ss">Semiyoloji</span></a></li></ul></nav><!--/suite-nav-->
+<!--suite-nav--><nav class="suite" aria-label="RTEÜ Nefroloji uygulamaları"><span class="suite-org">RTEÜ Nefroloji</span><ul class="suite-apps"><li><a href="https://karadr79.github.io/nefro-kons/" style="--suite-c:#A9BCD3"><span class="sl">Konsültasyon</span><span class="ss">Konsültasyon</span></a></li><li><a href="https://karadr79.github.io/nefro-kons/#kitap" style="--suite-c:#E8C468"><span class="sl">Konsültasyon kitabı</span><span class="ss">Kitap</span></a></li><li><a href="https://karadr79.github.io/NefroHesapAraclar/" style="--suite-c:#46BDD0"><span class="sl">Hesap araçları</span><span class="ss">Hesap</span></a></li><li><a href="https://karadr79.github.io/KBHRehberi/" style="--suite-c:#7FB0E0" aria-current="page"><span class="sl">KBH Rehberi</span><span class="ss">KBH</span></a></li><li><a href="https://karadr79.github.io/NakilRehberi/" style="--suite-c:#C7A6E8"><span class="sl">Nakil Rehberi</span><span class="ss">Nakil</span></a></li><li><a href="https://karadr79.github.io/KlinikBeslenme/" style="--suite-c:#5DBE8F"><span class="sl">Klinik beslenme</span><span class="ss">Beslenme</span></a></li><li><a href="https://karadr79.github.io/SemiyolojiRehberi/" style="--suite-c:#F2A93B"><span class="sl">Semiyoloji</span><span class="ss">Semiyoloji</span></a></li><li><a href="https://karadr79.github.io/HD-Asilama/" style="--suite-c:#E0875A"><span class="sl">Diyalizde aşılama</span><span class="ss">Aşılama</span></a></li></ul></nav><!--/suite-nav-->
 
 
 <div class="top">
@@ -911,7 +912,8 @@ const MODS=[
  ]},
  {h:"Nakil adayı olmayan KBH ve diyaliz",src:"tx20",items:[
   ["X","KDIGO 2020 gerekçe metni hepatit B aşısını tüm KBH hastaları için önerir: 40 µg (diyaliz dozu), 3 doz; seri bitiminden 4–6 hafta sonra anti-HBs ölçülür, titreler zamanla düştüğü için düzenli izlenir, <10 IU/ml’de seri tekrarlanabilir. KBH’de ve nakil sonrasında aşı immünojenitesi azaldığından aşılama KBH’nin erken evrelerinde yapılmalıdır."],
-  ["W","İnfluenza, pnömokok ve diğer aşıların nakil adayı olmayan KBH ve diyaliz hastalarındaki şemaları defterdeki KDIGO kılavuzlarında ayrıca verilmez; yukarıdaki tablo bu hastalarda da yol gösterici olabilir. Ulusal erişkin bağışıklama rehberiyle birlikte değerlendirin."]
+  ["W","İnfluenza, pnömokok ve diğer aşıların nakil adayı olmayan KBH ve diyaliz hastalarındaki şemaları defterdeki KDIGO kılavuzlarında ayrıca verilmez; yukarıdaki tablo bu hastalarda da yol gösterici olabilir. Ulusal erişkin bağışıklama rehberiyle birlikte değerlendirin."],
+  ["A","https://karadr79.github.io/HD-Asilama/","Diyalizde Aşılama","Prediyaliz KBH, hemodiyaliz ve periton diyalizinde hastaya özel aşı planı, hepatit B algoritması ve 12 aylık takvim (çevrimdışı çalışır) ↗"]
  ]}
  ]},
 /* ---------------- 10. ADPKD ---------------- */
@@ -1281,6 +1283,7 @@ function itemHTML(it){
   case "X":return `<p class="txt">${esc(it[1])}</p>`;
   case "N":return `<div class="note">${esc(it[1])}</div>`;
   case "W":return `<div class="note warn">${esc(it[1])}</div>`;
+  case "A":return `<a class="applink" href="${esc(it[1])}" target="_blank" rel="noopener"><b>${esc(it[2])}</b><span>${esc(it[3])}</span></a>`;
   case "H":return `<h3>${esc(it[1])}</h3>`;
   case "L":return `<ul class="lst">${it[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   case "T":return `<div class="tbl" tabindex="0" role="region" aria-label="Tablo"><table><thead><tr>${it[1].map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${it[2].map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${it[3]?`<p class="cap">${esc(it[3])}</p>`:""}`;
