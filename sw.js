@@ -1,10 +1,11 @@
-const prefix="kbh-rehber-v", version="kbh-rehber-v18-review-03";
+const prefix="kbh-rehber-v", version="kbh-rehber-vrelease-428e0c70270c0c65f660";
 const shell=["./","index.html","manifest.json","icon.svg","icon-192.png","icon-512.png","fonts.css","ortak.css","ortak.js","atkinson-hyperlegible-mono-latin-400-normal.woff2","atkinson-hyperlegible-mono-latin-600-normal.woff2","atkinson-hyperlegible-mono-latin-ext-400-normal.woff2","atkinson-hyperlegible-mono-latin-ext-600-normal.woff2","atkinson-hyperlegible-next-latin-400-normal.woff2","atkinson-hyperlegible-next-latin-500-normal.woff2","atkinson-hyperlegible-next-latin-700-normal.woff2","atkinson-hyperlegible-next-latin-800-normal.woff2","atkinson-hyperlegible-next-latin-ext-400-normal.woff2","atkinson-hyperlegible-next-latin-ext-500-normal.woff2","atkinson-hyperlegible-next-latin-ext-700-normal.woff2","atkinson-hyperlegible-next-latin-ext-800-normal.woff2","icon-maskable-512.png","apple-touch-icon.png","disaktar.js","hareket.js","hareket.css"];
+const integrity={"apple-touch-icon.png":"sha256-OEUhksfHkR+s+vvDhfo7C9YX8zh6saFtS9Uek2ZCsts=","atkinson-hyperlegible-mono-latin-400-normal.woff2":"sha256-h7W5TBgCVyn8btTowlIhreN0bchyE5Q/pN5J8fDyZ4c=","atkinson-hyperlegible-mono-latin-600-normal.woff2":"sha256-pSwTlrPMG3x+UtyzntntKusbew/zVyvKB25EGqfZBvY=","atkinson-hyperlegible-mono-latin-ext-400-normal.woff2":"sha256-GWBgj/bxxsRQrbfGzk49BafgXd5hRJufiK4tFN5446E=","atkinson-hyperlegible-mono-latin-ext-600-normal.woff2":"sha256-MMK4mAA/X3XOI5QBNAiwz1sGZ8f/gmsoBo0DjPNnFnU=","atkinson-hyperlegible-next-latin-400-normal.woff2":"sha256-XLJApNmat+b8Ok1ObRHYl4n9/+nIaoOEAA1mLFMoP28=","atkinson-hyperlegible-next-latin-500-normal.woff2":"sha256-9SQ7gPvKvGdWpPZ6KEOlgSFuy4kBmniTNbhckk8FcC4=","atkinson-hyperlegible-next-latin-700-normal.woff2":"sha256-Db4H7XZ5QH252Q90fVyjvRsrt8y8vkHIJGz8bSx7w7w=","atkinson-hyperlegible-next-latin-800-normal.woff2":"sha256-N31sMtgM3Cwle0i04CpkN/8QGcd+ScFg7ejr1kU74GE=","atkinson-hyperlegible-next-latin-ext-400-normal.woff2":"sha256-D55EIYS1iZIROpsmwLhcOAQQpg5fjz3cA8VP6A+Bu+g=","atkinson-hyperlegible-next-latin-ext-500-normal.woff2":"sha256-Czpy50+RUSTHMEjTppcEY8nS8U04d8yx8s0NfjPgxdY=","atkinson-hyperlegible-next-latin-ext-700-normal.woff2":"sha256-rNXQdxZQzt2vor6xctx62kVYH3ZB2wOnD0oTZ3znmdE=","atkinson-hyperlegible-next-latin-ext-800-normal.woff2":"sha256-yI/xsMWki3zUgVeo70fA2KN169SqZuV0rWZVq90lN7w=","disaktar.js":"sha256-KJtmo5cmj8HcZ+DoHKzu0t3ylL1PbNRp9p/75iBnoTc=","fonts.css":"sha256-Tw4rK+y3M1NqlBQy/Ao/eukPCzvUBUUIGsn52r6VIOg=","hareket.css":"sha256-g+OnVRUpLAS5yWgjrZppnGW+gasQCVKIDJ7E3BbsqhA=","hareket.js":"sha256-4wiZFVVPXQ7UUjIo8bAxHIyjzTCIFnmXwFBYDwaYP3Y=","icon-192.png":"sha256-gvnfZffvJ3jZG4leRBDL1s/KZcS3AGSizv/jAwyLc4Q=","icon-512.png":"sha256-m0Y5hM9n5t30k7vg22a0RhQ+qjIKZdmkKGHFTfzTpPo=","icon-maskable-512.png":"sha256-9rPK8a/dGbOv5esQZZw8WpMudKUmKQH+js9l7FKWUEo=","icon.svg":"sha256-0Rt2YvkbFsE2qeAZR8/4DLb37Fot3Bez2CSrmjqHrUQ=","index.html":"sha256-hz5ZqG9hsuK3TYNu/JDDrXTuNihflC8VyecYic04eMA=","manifest.json":"sha256-AgHPU90hkSZ7FKFpuqzKVyhEAlhpuk6Wu1rdbzXe8ho=","ortak.css":"sha256-HYmXUR73kauEgn3hp5RN+Wy30UTc6ti1FZs3eMnXkW4=","ortak.js":"sha256-pV8i22HnsgPPktEt30C79SCnRRKZ3O3rLSc55ksNt+o="};
 // Only this application's declared shell may enter its own cache.
 const root = new URL('./', self.location.href);
-const allowed = new Set(shell.map(p => new URL(p,root).href));
+const allowed = new Set(shell.filter(p=>p!=="./").map(p => new URL(p,root).href));
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(version).then(cache=>cache.addAll([...allowed].map(url=>new Request(url,{cache:'reload'})))));
+  event.waitUntil(caches.open(version).then(cache=>cache.addAll([...allowed].map(url=>new Request(url,{cache:'reload',redirect:'error',integrity:integrity[new URL(url).pathname.split('/').pop()]})))));
 });
 self.addEventListener('message',event=>{if(event.data==='skip')event.waitUntil(self.skipWaiting())});
 self.addEventListener('activate',event=>{
@@ -19,6 +20,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   url.search='';url.hash='';
+  if(url.href===root.href)url.href=new URL('index.html',root).href;
   if(!allowed.has(url.href))return;
   const index=new URL('index.html',root).href;
   const nav=req.mode==='navigate'&&(url.href===root.href||url.href===index);
