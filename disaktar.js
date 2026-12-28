@@ -405,7 +405,12 @@ var FONTS={r:{b:"AAEAAAAPAIAAAwBwR0RFRgTGBPMAAGTkAAAATEdQT1NEdkx1AABlMAAAACBHU1V
       exportNow(b.dataset.f);
     });
   }
-  function cur() { return TMP || LIST; }
+  function reportItems(items) { return CFG.reportItem ? items.map(CFG.reportItem).filter(Boolean) : items; }
+  function cur() {
+    if (!CFG.reportItem) return TMP || LIST;
+    LIST = reportItems(LIST);
+    return TMP ? reportItems(TMP) : LIST;
+  }
   function render() {
     var L = cur();
     UI.fab.hidden = !!CFG.noFab; UI.fab.classList.toggle('da-dk', isDark()); UI.fab.querySelector('b').textContent = LIST.length; UI.fab.querySelector('b').hidden = !LIST.length;
@@ -441,6 +446,7 @@ var FONTS={r:{b:"AAEAAAAPAIAAAwBwR0RFRgTGBPMAAGTkAAAATEdQT1NEdkx1AABlMAAAACBHU1V
     save(bytes, name, mime).then(function (r) { if (r === 'saved') toast(name + ' indirildi'); });
   }
   function add(item) {
+    if (CFG.reportItem) { item = CFG.reportItem(item); if (!item) return; }
     mount(); item.time = item.time || stamp(new Date()).slice(-5);
     var i = LIST.map(function (x) { return x.title; }).indexOf(item.title);
     if (i >= 0) LIST[i] = item; else LIST.push(item);
@@ -453,8 +459,8 @@ var FONTS={r:{b:"AAEAAAAPAIAAAwBwR0RFRgTGBPMAAGTkAAAATEdQT1NEdkx1AABlMAAAACBHU1V
   root.DA = {
     config: function (c) { for (var k in c) CFG[k] = c[k]; if (UI) document.documentElement.style.setProperty('--da-c', CFG.color); var go = function () { mount(); render(); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); },
     add: add, open: open, button: button, btnHTML: function (l) { return '<button type="button" class="da-btn">' + PLUS + (l || 'PDF/Excel raporuna ekle') + '</button>'; }, toast: function (t) { mount(); toast(t); }, inputs: inputsOf, outputs: outputsOf, clean: clean,
-    pdf: function (items, label) { return buildPdf(CFG, items, label || '', new Date()); },
-    xlsx: function (items, label) { return xlsxFor(CFG, items, label || '', new Date()); },
+    pdf: function (items, label) { return buildPdf(CFG, reportItems(items), label || '', new Date()); },
+    xlsx: function (items, label) { return xlsxFor(CFG, reportItems(items), label || '', new Date()); },
     _test: { wrap: wrap, width: width, runs: runs }
   };
 })(window);

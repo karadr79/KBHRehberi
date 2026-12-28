@@ -1076,6 +1076,7 @@ function egfrCys(cys,age,fem){const r=cys/0.8;return 133*Math.pow(Math.min(r,1),
 function egfrCrCys(scr,cys,age,fem){const k=fem?0.7:0.9,a=fem?-0.219:-0.144,r=scr/k,c=cys/0.8;return 135*Math.pow(Math.min(r,1),a)*Math.pow(Math.max(r,1),-0.544)*Math.pow(Math.min(c,1),-0.323)*Math.pow(Math.max(c,1),-0.778)*Math.pow(0.9961,age)*(fem?0.963:1)}
 function kfre(age,male,egfr,acr,region){const s=-0.2201*(age/10-7.036)+0.2467*(male-0.5642)-0.5567*(egfr/5-7.222)+0.4510*(Math.log(acr)-5.137);const b=region==="na"?[0.9750,0.9240]:[0.9832,0.9365];const e=Math.exp(s);return [1-Math.pow(b[0],e),1-Math.pow(b[1],e)]}
 
+const FIN_INFO=`<p class="msg warn"><strong>Otomatik finerenon önerileri geçici olarak durduruldu.</strong> Önceki uygulama çıktısını doz kararı için kullanmayın.</p><p class="msg dim">Türkiye Kerendia KÜB’ünde böbrek endikasyonu, erişkinlerde Tip 2 diyabete bağlı albüminürili KBH’dir. KÜB’deki ayrı kalp yetmezliği endikasyonu bunu Tip 1 diyabete bağlı KBH’ye genişletmez. KDIGO’nun Tip 1 diyabet için nsMRA sınıfını ele alan önerisi kamuya açık taslaktır; yerel ruhsat bilgisi veya otomatik doz önerisi değildir.</p><p class="msg"><a href="https://titck.gov.tr/storage/Archive/2026/kubKtAttachments/Ekek2kubtemiz_ef14fe10-67c5-4a65-bf6b-e438264a115f.pdf#page=1" target="_blank" rel="noopener noreferrer">TİTCK · Kerendia KÜB §4.1–4.2</a> · <a href="https://kdigo.org/wp-content/uploads/2026/10/KDIGO-2027-CKD-Guideline-Focused-Update-Public-Review-Draft.pdf#page=36" target="_blank" rel="noopener noreferrer">KDIGO · 2027 kamuya açık taslak</a></p>`;
 const CALCS={
  egfr:{t:"eGFR ve evreleme",s:"CKD-EPI 2021 (ırksız) · 2012 sistatin C",
   f:()=>`<div class="fields">${sel("e_sex","Cinsiyet",[["f","Kadın"],["m","Erkek"]],"f")}${inp("e_age","Yaş (yıl)",62)}${inp("e_cr","Kreatinin (mg/dl)",1.4)}${inp("e_cys","Sistatin C (mg/l, ops.)","")}${inp("e_acr","UACR (mg/g, ops.)",120)}</div><div class="out" id="e_out"></div>`,
@@ -1124,15 +1125,9 @@ const CALCS={
    let h=`<p class="msg"><b>KDIGO 2024:</b> ${r24}</p><p class="msg"><b>2027 taslak:</b> ${r27}</p>`;
    if(V("g_pkd"))h+=`<p class="msg">${pill("bad","ADPKD")} KDIGO 2025: SGLT2i ADPKD’de eGFR düşüşünü yavaşlatmak için kullanılmaz; tek gerekçe kalp yetmezliğidir.</p>`;
    h+=`<p class="msg dim">Uzamış açlık, majör cerrahi ve kritik hastalıkta ara verin; ilk eGFR düşüşü kesme nedeni değildir.</p>`;o.innerHTML=h}},
- fin:{t:"Finerenon başlama ve potasyum izlemi",s:"KBH 2024 Şekil 26",
-  f:()=>`<div class="fields">${inp("n_e","eGFR",42)}${inp("n_k","Serum K⁺ (mmol/l)",4.6)}${sel("n_st","Mevcut durum",[["none","Kullanmıyor"],["10","10 mg/gün"],["20","20 mg/gün"],["held","Hiperkalemi nedeniyle ara verildi"]],"none")}</div><div class="out" id="n_out"></div>`,
-  run:()=>{const e=num(V("n_e")),k=num(V("n_k")),st=V("n_st"),o=$("#n_out");if(!(e>0&&k>0)){o.innerHTML=`<p class="msg dim">eGFR ve potasyum girin.</p>`;return}let h="";
-   if(k>5.5)h=`${pill("bad","Tutun")} Finerenona ara verin; diyet ve eşlik eden ilaçları düzenleyin, potasyumu tekrarlayın. K⁺ ≤5,0 olunca 10 mg ile yeniden başlamayı düşünün.`;
-   else if(st==="none"){if(e<25)h=`${pill("warn","Başlamayın")} eGFR &lt;25.`;else if(k>4.8)h=`${pill("warn","Başlamayın")} Başlangıç için K⁺ ≤4,8 (FDA: &lt;5,0) gerekir.`;else h=`${pill("ok","Başlayın")} ${e>=60?"20":"10"} mg/gün (eGFR ${e>=60?"≥60":"25–59"}). K⁺’u 1. ayda, sonra 4 ayda bir kontrol edin.`}
-   else if(st==="held"){h=k<=5.0?`${pill("ok","Yeniden başlayın")} 10 mg/gün; 1. ayda K⁺ kontrolü.`:`${pill("warn","Bekleyin")} K⁺ ≤5,0 olana kadar.`}
-   else if(st==="10"){h=k<=4.8?`${pill("ok","Artırın")} 20 mg/gün’e çıkın; 1 ay sonra K⁺.`:`${pill("info","Devam")} 10 mg; K⁺’u 4 ayda bir izleyin.`}
-   else h=`${pill("info","Devam")} 20 mg; K⁺’u 4 ayda bir izleyin.`;
-   o.innerHTML=`<p class="msg">${h}</p><p class="msg dim">Çalışma grubu bu eşikleri temkinli bulur; K⁺ 5,5–6,0’da MRA’ya devam uygun görülebilir. Kreatinin/eGFR potasyumla birlikte izlenir. Steroid ve nonsteroid MRA birlikte kullanılmaz.</p>`}},
+ fin:{t:"Finerenon ürün bilgisi",s:"KÜB ve kılavuz kaynakları",bilgi:true,
+  f:()=>FIN_INFO,
+  run:()=>{}},
  bp:{t:"Kan basıncı hedefi",s:"KDIGO 2021 · 2025 ADPKD",
   f:()=>`<div class="fields">${sel("b_p","Hasta grubu",[["ckd","Diyaliz dışı KBH"],["tx","Böbrek nakli alıcısı"],["pkdy","ADPKD 18–49 yaş, G1–G2"],["pkdo","ADPKD ≥50 yaş"]],"ckd")}</div><div class="chks">${chk("b_fr","Kırılganlık, düşme/kırık riski, semptomatik postüral hipotansiyon veya çok sınırlı yaşam beklentisi")}${chk("b_std","Değer standart ofis ölçümüyle alındı",true)}</div><div class="out" id="b_out"></div>`,
   run:()=>{const p=V("b_p");let t,n;if(p==="ckd"){t="SKB &lt;120 mmHg";n="Öneri 3.1.1 (2B); tolere edilirse. İlk basamak albüminüride RASi."}else if(p==="tx"){t="&lt;130/80 mmHg";n="UN 4.1; ilk basamak dihidropiridin KKB veya ARB (1C)."}else if(p==="pkdy"){t="&lt;110/75 mmHg (ev ölçümü)";n="UN 2.1.4 (HALT-PKD A); RASi ilk basamak (1C)."}else{t="SKB &lt;120 mmHg";n="Öneri 2.1.4 (2C); RASi ilk basamak."}
@@ -1249,13 +1244,11 @@ Object.assign(CALCS,{
    if(V("o_su")||V("o_diu"))L.push(`${pill("info","SADMANS")} Dehidratasyon/açlık döneminde sülfonilüre ve diüretik de geçici tutulabilir.`);
    o.innerHTML=L.length?L.map(x=>`<p class="msg">${x}</p>`).join(""):`<p class="msg dim">İlaç veya durum seçin.</p>`;o.innerHTML+=`<p class="msg dim">Aspirin, β-bloker ve statin perioperatif dönemde genellikle sürdürülür. Kesin plan anestezi ve cerrahi ekiple yapılır.</p>`}},
  dm:{t:"Diyabetli KBH’de tedavi basamakları",s:"KBH 2024 · 2027 taslak",
-  f:()=>`<div class="fields">${sel("w_t","Diyabet tipi",[["2","Tip 2"],["1","Tip 1"]],"2")}${inp("w_e","eGFR",44)}${inp("w_a","UACR (mg/g)",380)}${inp("w_k","K⁺ (mmol/l)",4.6)}</div><div class="chks">${chk("w_ras","Maksimum tolere RASi kullanıyor",true)}${chk("w_g","Glisemik hedefe ulaşılamıyor")}${chk("w_cv","Yüksek KV/böbrek olay riski veya ASKVH")}${chk("w_pkd","ADPKD")}</div><div class="out" id="w_out"></div>`,
-  run:()=>{const t=V("w_t"),e=num(V("w_e")),a=num(V("w_a")),k=num(V("w_k")),o=$("#w_out");if(!(e>0&&a>=0)){o.innerHTML=`<p class="msg dim">eGFR ve UACR girin.</p>`;return}const L=[];
+  f:()=>`<div class="fields">${sel("w_t","Diyabet tipi",[["2","Tip 2"],["1","Tip 1"]],"2")}${inp("w_e","eGFR",44)}${inp("w_a","UACR (mg/g)",380)}</div><div class="chks">${chk("w_ras","Maksimum tolere RASi kullanıyor",true)}${chk("w_g","Glisemik hedefe ulaşılamıyor")}${chk("w_cv","Yüksek KV/böbrek olay riski veya ASKVH")}${chk("w_pkd","ADPKD")}</div><div class="out" id="w_out"></div><div class="da-skip">${FIN_INFO}</div>`,
+  run:()=>{const t=V("w_t"),e=num(V("w_e")),a=num(V("w_a")),o=$("#w_out");if(!(e>0&&a>=0)){o.innerHTML=`<p class="msg dim">eGFR ve UACR girin.</p>`;return}const L=[];
    if(a>=30&&e>=15)L.push(`${pill(V("w_ras")?"ok":"bad","RASi")} ${V("w_ras")?"Sürdürün; eGFR &lt;30’da da devam (UN 3.6.7).":"A2–A3 albüminüride başlayın, tolere edilen en yüksek doza titre edin (3.6.3, 1B)."}`);
    if(t==="2"){if(V("w_pkd"))L.push(`${pill("warn","SGLT2i")} ADPKD’de önerilmez; yalnız kalp yetmezliği varsa.`);else if(e>=20)L.push(`${pill("ok","SGLT2i")} T2D + KBH + eGFR ≥20 (3.7.1, 1A).`);else L.push(`${pill("info","SGLT2i")} eGFR &lt;20’de yeni başlanmaz; kullanıyorsa sürdürülür.`);
     if(V("w_g")||V("w_cv"))L.push(`${pill("ok","GLP-1")} Kanıtlanmış KV/böbrek yararlı GLP-1 temelli tedavi (2024: 3.9.1, 1B; 2027 taslak 1.3.1, 1A).`)}
-   if(a>30&&e>=25&&V("w_ras")){L.push(k<=4.8?`${pill("ok","nsMRA")} ${t==="2"?"Finerenon (3.8.1, 2A; 2027 taslak 1A)":"2027 taslak: nsMRA (1.2.2, 2C)"}; ${e>=60?"20":"10"} mg/gün, 1. ayda K⁺.`:`${pill("warn","nsMRA")} K⁺ &gt;4,8: başlangıç için uygun değil.`)}
-   else if(a>30&&e<25)L.push(`${pill("info","nsMRA")} eGFR &lt;25: başlanmaz.`);
    if(t==="2")L.splice(0,0,e>=60?`${pill("ok","Metformin")} eGFR ≥60: tam doz; böbrek fonksiyonu yılda bir (2022: 4.1.1, 1B).`:e>=45?`${pill("ok","Metformin")} eGFR 45–59: aynı doz, hipoperfüzyon riskinde azaltmayı düşünün; 3–6 ayda bir izlem.`:e>=30?`${pill("warn","Metformin")} eGFR 30–44: dozu yarıya indirin (yeni başlanıyorsa yarım dozla, maksimumun yarısına kadar).`:`${pill("bad","Metformin")} eGFR &lt;30: kesin, başlamayın.`);
    if(t==="2"&&e<15)L.push(`${pill("info","Ek ajan")} eGFR &lt;15/diyaliz: DPP-4i, insülin, TZD daha uygun; sülfonilüre daha az uygun.`);
    L.push(`${pill("info","HbA1c")} Bireysel hedef &lt;%6,5–&lt;%8,0 (2022: 2.2.1, 1C); G4–G5’te HbA1c’nin güvenilirliği azalır.`);
@@ -1293,7 +1286,7 @@ function itemHTML(it){
  }
  return "";
 }
-function calcHTML(id){const c=CALCS[id];return `<div class="calc" data-calc="${id}"><header><b>${c.t}</b><span>${c.s}</span></header><div class="cbody">${c.f()}${window.DA?DA.btnHTML().replace("<button ",`<button data-da-calc="${id}" `):""}</div></div>`}
+function calcHTML(id){const c=CALCS[id];return `<div class="calc" data-calc="${id}"${c.bilgi?' data-rt="1"':""}><header><b>${c.t}</b><span>${c.s}</span></header><div class="cbody">${c.f()}${window.DA&&!c.bilgi?DA.btnHTML().replace("<button ",`<button data-da-calc="${id}" `):""}</div></div>`}
 function bindCalcs(root){root.querySelectorAll(".calc").forEach(el=>{const id=el.dataset.calc,run=CALCS[id].run;const go=()=>{try{run()}catch(e){console.error(e)}};el.addEventListener("input",go);el.addEventListener("change",go);go()})}
 
 function navHTML(cur){
@@ -1382,7 +1375,7 @@ function applyTheme(t){if(t==="system")document.documentElement.removeAttribute(
 let theme="system";try{theme=localStorage.getItem("kbh-theme")||"system"}catch(e){}
 applyTheme(theme);
 $("#themeBtn").addEventListener("click",()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];applyTheme(theme);try{localStorage.setItem("kbh-theme",theme)}catch(e){}});
-RTEU.init({key:"kbh",version:"1.3",date:"11.11.2026",tools:".sidefoot",view:"#view",rem:true,press:".mod,.hit,.toc button",cards:".calc"});
+RTEU.init({key:"kbh",version:"1.3.1",date:"28.12.2026",tools:".sidefoot",view:"#view",rem:true,press:".mod,.hit,.toc button",cards:".calc"});
 /* Başlat */
 const h0=(location.hash||"").replace("#","");go(h0||"home",null,false);
 /* Çevrimdışı: GitHub Pages gibi bir sunucuda service worker kaydı; artifact çerçevesinde sessizce atlanır */
@@ -1393,13 +1386,21 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.service
 <script>
 /* Dışa aktarma: PDF ve Excel (disaktar.js) */
 (()=>{if(!window.DA)return;
- DA.config({app:"KBH Rehberi",file:"KBHRehberi",color:"#7FB0E0",fab:20,kind:"KBH hesaplama raporu"});
+ const finText=value=>/^(?:nsMRA|finerenon)\b/i.test(String(value??"").trim());
+ const reportItem=item=>{
+  if(item.calcId==="fin"||item.title==="Finerenon başlama ve potasyum izlemi"||item.title===CALCS.fin.t)return null;
+  if(item.calcId!=="dm"&&item.title!==CALCS.dm.t)return item;
+  return {...item,notes:(item.notes||[]).filter(n=>!finText(n)),
+    results:(item.results||[]).filter(row=>!row.some(finText)),
+    inputs:(item.inputs||[]).filter(row=>row[0]!=="K⁺ (mmol/l)")};
+ };
+ DA.config({app:"KBH Rehberi",file:"KBHRehberi",color:"#7FB0E0",fab:20,kind:"KBH hesaplama raporu",reportItem});
  const PATS=[{sel:".big > div",l:".u",v:".v"},{sel:".kv > div",l:"small",v:"strong"}];
  document.addEventListener("click",e=>{const b=e.target.closest("[data-da-calc]");if(!b)return;
-  const id=b.dataset.daCalc,c=CALCS[id],el=b.closest(".calc"),out=el.querySelector(".out"),o=DA.outputs(out,PATS);
+  const id=b.dataset.daCalc,c=CALCS[id];if(!c||c.bilgi)return;const el=b.closest(".calc"),out=el.querySelector(".out"),o=DA.outputs(out,PATS);
   if(!o.results.length&&!o.notes.filter(n=>!/girin|seçin/i.test(n)).length){DA.toast("Önce gerekli alanları doldurun");return}
   const cl=document.createElement("div");cl.innerHTML=c.s;
-  DA.add({title:c.t,sub:DA.clean(cl.textContent),inputs:DA.inputs(el.querySelector(".cbody")),results:o.results,notes:o.notes});
+  DA.add({calcId:id,title:c.t,sub:DA.clean(cl.textContent),inputs:DA.inputs(el.querySelector(".cbody")),results:o.results,notes:o.notes});
  });
 })();
 </script>
